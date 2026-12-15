@@ -1,10 +1,19 @@
 # Kit-Starter
 
-**Kit-Starter** is my personal CLI tool for quickly initializing and managing my favorite project starters. This kit simplifies setting up new projects by allowing you to start with predefined templates tailored to your needs. Easily customizable, you can add templates very simply.
+Un outil en ligne de commande pour démarrer un projet Vite + React, en JavaScript ou en TypeScript, avec ESLint.
 
-## Installation
-
-To install **kit-starter**, use npm:
-
+## Utilisation
 ```bash
 npx kit-starter
+```
+Choisir un modèle, puis donner un nom au projet. Ensuite :
+```bash
+cd mon-projet
+npm install
+npm run dev
+```
+
+> Éviter `.` comme nom dans un dossier qui contient déjà des fichiers : ils peuvent être écrasés.
+
+## Ajouter un modèle
+Créer un dossier dans `templates/`.
