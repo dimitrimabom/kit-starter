@@ -1,30 +1,37 @@
 {
-  "name": "kit-starter",
-  "version": "1.0.0",
-  "main": "index.js",
+  "name": "@altplus/kit-starter",
+  "version": "0.2.0",
   "description": "Kit-Starter is my personal CLI tool for quickly initializing and managing my favorite project starters. This kit simplifies setting up new projects by allowing you to start with predefined templates tailored to your needs. Easily customizable, you can add templates very simply.",
   "type": "module",
+  "main": "index.js",
   "bin": {
-    "kit-starter": "./index.js"
+    "kit-starter": "index.js"
   },
+  "files": [
+    "index.js",
+    "createDirectoryContents.js",
+    "templates"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "lint": "prettier --check index.js createDirectoryContents.js"
   },
   "repository": {
-    "type": "git"
+    "type": "git",
+    "url": "git+https://github.com/dimitrimabom/kit-starter.git"
   },
   "author": "Dimitri Mabom",
   "license": "ISC",
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "packageManager": "pnpm@12.29.0",
   "dependencies": {
     "inquirer": "^8.0.0"
   },
   "devDependencies": {
-    "@babel/core": "^7.13.10",
-    "eslint": "^7.22.0",
-    "eslint-config-airbnb-base": "^14.2.1",
-    "eslint-config-prettier": "^8.1.0",
-    "eslint-plugin-import": "^2.22.1",
-    "eslint-plugin-prettier": "^3.3.1",
-    "prettier": "^2.2.1"
+    "prettier": "^3.10.3"
   }
 }

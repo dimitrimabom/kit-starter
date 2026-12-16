@@ -10,10 +10,7 @@ import createDirectoryContents, {
 } from './createDirectoryContents.js';
 
 const CURR_DIR = process.cwd();
-const TEMPLATES_DIR = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  'templates'
-);
+const TEMPLATES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'templates');
 
 // Ordre et libellés du menu. Un dossier absent de cette liste apparaît à la fin, sous son nom.
 const LABELS = {
@@ -26,22 +23,22 @@ const LABELS = {
   'android-java': 'Android (Java, no Gradle)',
 };
 const ORDER = Object.keys(LABELS);
-const rank = (name) => (ORDER.includes(name) ? ORDER.indexOf(name) : ORDER.length);
+const rank = name => (ORDER.includes(name) ? ORDER.indexOf(name) : ORDER.length);
 
 const CHOICES = fs
   .readdirSync(TEMPLATES_DIR, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
+  .filter(entry => entry.isDirectory())
+  .map(entry => entry.name)
   .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
-  .map((value) => ({ name: LABELS[value] || value, value }));
+  .map(value => ({ name: LABELS[value] || value, value }));
 
 const detectPackageManager = () => {
   const agent = (process.env.npm_config_user_agent || '').split('/')[0];
   return ['pnpm', 'npm', 'yarn', 'bun'].includes(agent) ? agent : 'pnpm';
 };
 
-const nextSteps = (targetPath) => {
-  const has = (file) => fs.existsSync(path.join(targetPath, file));
+const nextSteps = targetPath => {
+  const has = file => fs.existsSync(path.join(targetPath, file));
   if (has('package.json')) {
     const pm = detectPackageManager();
     return [`${pm} install`, pm === 'npm' || pm === 'bun' ? `${pm} run dev` : `${pm} dev`];
@@ -87,7 +84,7 @@ inquirer
     console.log(`\nProject created in ${targetPath}`);
     if (steps.length) console.log(`\nNext steps:\n  ${steps.join('\n  ')}\n`);
   })
-  .catch((error) => {
+  .catch(error => {
     console.error(error instanceof UserError ? error.message : error);
     process.exitCode = 1;
   });
