@@ -34,7 +34,6 @@ const createDirectoryContents = (templatePath, targetPath) => {
   fs.cpSync(templatePath, targetPath, {
     recursive: true,
     force: false,
-    errorOnExist: true,
   });
   restoreGitignores(targetPath);
 };
