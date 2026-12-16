@@ -1,0 +1,9 @@
+build/
+*.jks
+*.keystore
+.env
+.env.*
+!.env.example
+.idea/
+*.iml
+.DS_Store
