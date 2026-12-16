@@ -1,50 +1,42 @@
-import * as fs from 'fs';
-const CURR_DIR = process.cwd();
+import fs from 'fs';
+import path from 'path';
 
-const createDirectoryContents = (templatePath, newProjectPath) => {
-  const filesToCreate = fs.readdirSync(templatePath);
+// Une erreur "prévue" : affichée à l'utilisateur sans pile d'appels.
+export class UserError extends Error {}
 
-  filesToCreate.forEach(file => {
-    const origFilePath = `${templatePath}/${file}`;
-
-    // get stats about the current file
-    const stats = fs.statSync(origFilePath);
-
-    if (newProjectPath !== 'Current') {
-      if (stats.isFile()) {
-
-        const contents = fs.readFileSync(origFilePath, 'utf8');
-
-        // Rename
-        if (file === '.npmignore') file = '.gitignore';
-
-        const writePath = `${CURR_DIR}/${newProjectPath}/${file}`;
-        fs.writeFileSync(writePath, contents, 'utf8');
-      } else if (stats.isDirectory()) {
-
-        fs.mkdirSync(`${CURR_DIR}/${newProjectPath}/${file}`);
-        // recursive call
-        createDirectoryContents(`${templatePath}/${file}`, `${newProjectPath}/${file}`);
-      }
-    } else {
-      if (stats.isFile()) {
-
-        const contents = fs.readFileSync(origFilePath, 'utf8');
-
-        // Rename
-        if (file === '.npmignore') file = '.gitignore';
-
-        const writePath = `${CURR_DIR}/${file}`;
-        fs.writeFileSync(writePath, contents, 'utf8');
-      } else if (stats.isDirectory()) {
-
-        fs.mkdirSync(`${CURR_DIR}/${file}`);
-        // recursive call
-        createDirectoryContents(`${templatePath}/${file}`, `${file}`);
-      }
-    }
-  });
+// Un dossier qui ne contient que `.git` (git init, dépôt tout juste cloné) est considéré vide.
+export const assertTargetIsFree = (targetPath) => {
+  if (!fs.existsSync(targetPath)) return;
+  if (!fs.statSync(targetPath).isDirectory()) {
+    throw new UserError(`"${targetPath}" already exists and is not a folder.`);
+  }
+  if (fs.readdirSync(targetPath).some((entry) => entry !== '.git')) {
+    throw new UserError(
+      `"${targetPath}" already exists and is not empty. Nothing was written.\n` +
+        'Choose another name, or run the command in an empty folder.'
+    );
+  }
 };
 
+const restoreGitignores = (dir) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === '.git') continue;
+    const entryPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) restoreGitignores(entryPath);
+    else if (entry.name === '_gitignore') {
+      fs.renameSync(entryPath, path.join(dir, '.gitignore'));
+    }
+  }
+};
+
+const createDirectoryContents = (templatePath, targetPath) => {
+  assertTargetIsFree(targetPath);
+  fs.cpSync(templatePath, targetPath, {
+    recursive: true,
+    force: false,
+    errorOnExist: true,
+  });
+  restoreGitignores(targetPath);
+};
 
 export default createDirectoryContents;
